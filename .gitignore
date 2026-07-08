@@ -1,0 +1,5 @@
+node_modules/
+data/store.json
+.vercel/
+.DS_Store
+*.log

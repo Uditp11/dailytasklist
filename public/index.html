@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Daily Tasklist — Track, Analyze, Conquer</title>
+<meta name="description" content="A beautiful personal task tracker with time logging, analytics graphs, and productivity insights.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+
+<div class="wrap">
+
+  <div class="header">
+    <div class="header-left">
+      <div class="eyebrow-row">
+        <p class="eyebrow"><span class="dot"></span>Daily console</p>
+        <div class="streak-badge" id="streakBadge" title="Consecutive days with completed tasks">
+          <span class="streak-fire">🔥</span>
+          <span class="streak-count" id="streakCount">0</span>
+          <span class="streak-label">day streak</span>
+        </div>
+      </div>
+      <div class="date-nav">
+        <button class="btn-icon nav-arrow" id="prevDay" aria-label="Previous day">‹</button>
+        <div class="date-display">
+          <h1 id="dateHeading">Loading…</h1>
+          <input type="date" id="datePicker" class="date-picker">
+        </div>
+        <button class="btn-icon nav-arrow" id="nextDay" aria-label="Next day">›</button>
+      </div>
+      <div class="quick-nav">
+        <button class="chip" id="gotoToday">Today</button>
+        <button class="chip" id="gotoTomorrow">Tomorrow</button>
+      </div>
+    </div>
+    <div class="dial-block">
+      <div class="dial">
+        <svg viewBox="0 0 120 120">
+          <circle class="dial-track" cx="60" cy="60" r="50"></circle>
+          <circle id="dialProgress" class="dial-progress" cx="60" cy="60" r="50" stroke-dasharray="314.16" stroke-dashoffset="314.16"></circle>
+        </svg>
+        <div class="dial-center">
+          <div class="frac" id="fracText">0/0</div>
+          <div class="lbl">done</div>
+        </div>
+      </div>
+      <div class="time-total">
+        <div class="val" id="totalTime">00:00:00</div>
+        <div class="cap">time logged this day</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tab Navigation -->
+  <div class="tab-bar">
+    <button class="tab active" data-tab="tasks" id="tabTasks">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+      Tasks
+    </button>
+    <button class="tab" data-tab="analytics" id="tabAnalytics">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg>
+      Analytics
+    </button>
+    <div class="tab-actions">
+      <button class="chip export-btn" id="exportBtn" title="Export all data as JSON">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:13px;height:13px"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Export
+      </button>
+      <label class="chip import-btn" title="Import data from JSON file">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:13px;height:13px"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        Import
+        <input type="file" id="importFile" accept=".json" style="display:none">
+      </label>
+    </div>
+  </div>
+
+  <!-- ===== TASKS VIEW ===== -->
+  <div id="tasksView" class="view">
+    <div class="toolbar">
+      <div class="filters" id="filters"></div>
+      <button class="btn-add" id="addTaskBtn">+ Add task</button>
+    </div>
+
+    <div id="addForm" class="add-form hidden">
+      <input type="text" id="newTitle" placeholder="Task title" class="input">
+      <select id="newCategory" class="input select">
+        <option value="career">Career</option>
+        <option value="project">Project</option>
+        <option value="study">Study</option>
+        <option value="learning">Learning</option>
+        <option value="habits">Habits</option>
+        <option value="other">Other</option>
+      </select>
+      <input type="text" id="newNote" placeholder="Note (optional)" class="input">
+      <div class="add-form-row">
+        <label class="recurring-label">
+          <input type="checkbox" id="newRecurring">
+          Repeats daily
+        </label>
+        <label class="recurring-label">
+          <input type="checkbox" id="newCompleted">
+          Already done
+        </label>
+      </div>
+      <div id="completedTimeInputs" class="completed-time-inputs hidden">
+        <span class="time-input-label">Time spent:</span>
+        <input type="number" id="newHours" placeholder="0" min="0" max="99" class="input time-input">
+        <span class="time-sep">h</span>
+        <input type="number" id="newMinutes" placeholder="0" min="0" max="59" class="input time-input">
+        <span class="time-sep">m</span>
+      </div>
+      <div class="add-form-actions">
+        <button class="btn-secondary" id="cancelAdd">Cancel</button>
+        <button class="btn-primary" id="saveAdd">Add task</button>
+      </div>
+    </div>
+
+    <div id="sections"></div>
+    <div id="emptyState" class="empty-state hidden">No tasks for this day yet — add one above.</div>
+
+    <div class="history">
+      <div class="history-title">Last 7 days</div>
+      <div class="history-bars" id="historyBars"></div>
+    </div>
+  </div>
+
+  <!-- ===== ANALYTICS VIEW ===== -->
+  <div id="analyticsView" class="view hidden">
+    <!-- Stats Cards -->
+    <div class="stats-grid">
+      <div class="stat-card glass streak-card-big">
+        <div class="stat-icon">🔥</div>
+        <div class="stat-value" id="analyticsStreak">0</div>
+        <div class="stat-label">Day Streak</div>
+      </div>
+      <div class="stat-card glass">
+        <div class="stat-icon">⏱️</div>
+        <div class="stat-value" id="analyticsTotalHours">0h</div>
+        <div class="stat-label">Total Hours</div>
+      </div>
+      <div class="stat-card glass">
+        <div class="stat-icon">📈</div>
+        <div class="stat-value" id="analyticsAvgHours">0h</div>
+        <div class="stat-label">Avg per Day</div>
+      </div>
+      <div class="stat-card glass">
+        <div class="stat-icon">🏆</div>
+        <div class="stat-value" id="analyticsBestDay">—</div>
+        <div class="stat-label">Best Day</div>
+      </div>
+      <div class="stat-card glass">
+        <div class="stat-icon">✅</div>
+        <div class="stat-value" id="analyticsCompletionRate">0%</div>
+        <div class="stat-label">Completion Rate</div>
+      </div>
+      <div class="stat-card glass">
+        <div class="stat-icon">📋</div>
+        <div class="stat-value" id="analyticsTotalTasks">0</div>
+        <div class="stat-label">Total Tasks</div>
+      </div>
+    </div>
+
+    <!-- Range Selector -->
+    <div class="analytics-range">
+      <button class="chip active" data-range="7">7 days</button>
+      <button class="chip" data-range="14">14 days</button>
+      <button class="chip" data-range="30">30 days</button>
+    </div>
+
+    <!-- Heatmap -->
+    <div class="analytics-card glass">
+      <h3 class="analytics-card-title">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        Activity Heatmap
+      </h3>
+      <div class="heatmap-container">
+        <div class="heatmap-grid" id="heatmapGrid"></div>
+        <div class="heatmap-legend">
+          <span class="heatmap-legend-label">Less</span>
+          <span class="heatmap-cell" style="background:var(--heat-0)"></span>
+          <span class="heatmap-cell" style="background:var(--heat-1)"></span>
+          <span class="heatmap-cell" style="background:var(--heat-2)"></span>
+          <span class="heatmap-cell" style="background:var(--heat-3)"></span>
+          <span class="heatmap-cell" style="background:var(--heat-4)"></span>
+          <span class="heatmap-legend-label">More</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Charts Grid -->
+    <div class="charts-grid">
+      <div class="analytics-card glass">
+        <h3 class="analytics-card-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          Daily Hours
+        </h3>
+        <div class="chart-wrap"><canvas id="chartDailyHours"></canvas></div>
+      </div>
+      <div class="analytics-card glass">
+        <h3 class="analytics-card-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px"><circle cx="12" cy="12" r="10"/><path d="M12 2a10 10 0 0 1 0 20"/><path d="M12 2v20"/></svg>
+          Time by Category
+        </h3>
+        <div class="chart-wrap chart-wrap-doughnut"><canvas id="chartCategory"></canvas></div>
+      </div>
+    </div>
+
+    <div class="analytics-card glass">
+      <h3 class="analytics-card-title">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg>
+        Task Completion Rate
+      </h3>
+      <div class="chart-wrap"><canvas id="chartCompletion"></canvas></div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <div class="msg" id="footerMsg">One task at a time. Start the clock and go.</div>
+    <div>Your data is saved <span id="storageMode">locally</span> — nothing is lost when you close the tab.</div>
+  </div>
+
+</div>
+
+<!-- ===== LOG TIME MODAL ===== -->
+<div id="logTimeModal" class="modal-overlay hidden">
+  <div class="modal glass">
+    <p class="modal-title">⏱️ Log past time</p>
+    <p class="modal-body">Add time you've already spent on this task.</p>
+    <div class="log-time-inputs">
+      <div class="log-time-field">
+        <input type="number" id="logHours" placeholder="0" min="0" max="99" class="input time-input-lg">
+        <span class="time-unit">hours</span>
+      </div>
+      <div class="log-time-field">
+        <input type="number" id="logMinutes" placeholder="0" min="0" max="59" class="input time-input-lg">
+        <span class="time-unit">minutes</span>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-secondary" id="logTimeCancel">Cancel</button>
+      <button class="btn-primary" id="logTimeSave">Add time</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== SCOPE MODAL (recurring delete) ===== -->
+<div id="scopeModal" class="modal-overlay hidden">
+  <div class="modal glass">
+    <p class="modal-title">This task repeats daily</p>
+    <p class="modal-body">Remove just today's copy, or stop it from repeating altogether?</p>
+    <div class="modal-actions">
+      <button class="btn-secondary" id="scopeCancel">Cancel</button>
+      <button class="btn-secondary" id="scopeDay">Just today</button>
+      <button class="btn-primary" id="scopeAll">Stop repeating</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== TOAST ===== -->
+<div id="toast" class="toast hidden"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

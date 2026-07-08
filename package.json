@@ -1,0 +1,19 @@
+{
+  "name": "daily-tasklist",
+  "version": "2.0.0",
+  "description": "A personal task tracker with time logging, analytics graphs, and productivity insights.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "engines": {
+    "node": ">=14"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Uditp11/dailytasklist.git"
+  },
+  "author": "Udit Parihar <uditparihar11@gmail.com>",
+  "license": "MIT"
+}
